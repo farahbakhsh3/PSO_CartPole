@@ -21,6 +21,7 @@ globalbest.bestfitness = -1
 globalbest.bestposition = []
 particles = []
 
+
 def Fit(p):
     # print(p)
     length = []
@@ -39,14 +40,17 @@ def Fit(p):
     average_length = np.average(length)
     return average_length
 
+
 def PSO():
     w = _w
-    p = particle()
     for _ in range(SwarmSize):
+        # Each particle must own independent state; sharing one instance makes
+        # every swarm entry point to the same position and best-position arrays.
+        p = particle()
         p.position = np.random.uniform(0, 1, dimensions)
         p.velocity = np.random.uniform(0, 1, dimensions)
         p.fitness = Fit(p.position)
-        p.bestposition = p.position
+        p.bestposition = p.position.copy()
         p.bestfitness = p.fitness
         if p.bestfitness > globalbest.bestfitness:
             globalbest.bestfitness = p.bestfitness
@@ -55,8 +59,8 @@ def PSO():
 
     for i in range(maxIter):
         for pp in particles:
-            pp.velocity = w * pp.velocity + \
-                          c1 * random() * (pp.bestposition - pp.position) + \
+            pp.velocity = w * pp.velocity + \\
+                          c1 * random() * (pp.bestposition - pp.position) + \\
                           c2 * random() * (globalbest.bestposition - pp.position)
             x = pp.position + pp.velocity
             for _ in range(dimensions):
@@ -65,15 +69,16 @@ def PSO():
             pp.position = x
             pp.fitness = Fit(pp.position)
             if pp.fitness > pp.bestfitness:
-                pp.bestposition = pp.position
+                pp.bestposition = pp.position.copy()
                 pp.bestfitness = pp.fitness
                 if pp.bestfitness > globalbest.bestfitness:
                     globalbest.bestfitness = pp.bestfitness
-                    globalbest.bestposition = pp.bestposition
+                    globalbest.bestposition = pp.bestposition.copy()
         w = w * wDamp
         print(i, globalbest.bestfitness, globalbest.bestposition)
         if globalbest.bestfitness == 200:
             break
+
 
 PSO()
 print(globalbest.bestposition)
