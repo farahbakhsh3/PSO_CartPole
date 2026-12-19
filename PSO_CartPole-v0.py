@@ -23,7 +23,6 @@ particles = []
 
 
 def Fit(p):
-    # print(p)
     length = []
     for j in range(100):
         observation = env.reset()
@@ -32,20 +31,17 @@ def Fit(p):
         while not done:
             cnt += 1
             action = 1 if np.dot(observation, p) > 0 else 0
-            # env.render()
             observation, reward, done, info = env.step(action)
             if done:
                 break
         length.append(cnt)
-    average_length = np.average(length)
-    return average_length
+    return np.average(length)
 
 
 def PSO():
     w = _w
     for _ in range(SwarmSize):
-        # Each particle must own independent state; sharing one instance makes
-        # every swarm entry point to the same position and best-position arrays.
+        # Every particle owns independent mutable state.
         p = particle()
         p.position = np.random.uniform(0, 1, dimensions)
         p.velocity = np.random.uniform(0, 1, dimensions)
@@ -59,13 +55,17 @@ def PSO():
 
     for i in range(maxIter):
         for pp in particles:
-            pp.velocity = w * pp.velocity + \\
-                          c1 * random() * (pp.bestposition - pp.position) + \\
-                          c2 * random() * (globalbest.bestposition - pp.position)
+            pp.velocity = (
+                w * pp.velocity
+                + c1 * random() * (pp.bestposition - pp.position)
+                + c2 * random() * (globalbest.bestposition - pp.position)
+            )
             x = pp.position + pp.velocity
-            for _ in range(dimensions):
-                if x[_] > 1: x[_] = random()
-                if x[_] < 0: x[_] = random()
+            for index in range(dimensions):
+                if x[index] > 1:
+                    x[index] = random()
+                if x[index] < 0:
+                    x[index] = random()
             pp.position = x
             pp.fitness = Fit(pp.position)
             if pp.fitness > pp.bestfitness:
@@ -82,12 +82,11 @@ def PSO():
 
 PSO()
 print(globalbest.bestposition)
-print (globalbest.bestfitness)
+print(globalbest.bestfitness)
 
 best_weights = globalbest.bestposition
 ave_len = []
-# env = wrappers.Monitor(env, 'new', force=True)
-for _ in range(10):
+for episode in range(10):
     cnt = 0
     done = False
     observation = env.reset()
@@ -98,8 +97,9 @@ for _ in range(10):
         observation, reward, done, info = env.step(action)
         if done:
             break
-    print('with best weights game ', _, ' lasted: ', cnt, 'moves')
+    print('with best weights game ', episode, ' lasted: ', cnt, 'moves')
     ave_len.append(cnt)
+
 print(' ')
 print(' -------------- ')
 print(' ')
